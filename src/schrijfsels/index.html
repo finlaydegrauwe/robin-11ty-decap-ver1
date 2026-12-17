@@ -1,7 +1,9 @@
 ---
 layout: default
+title: Schrijfsels
 eleventyExcludeFromCollections: true
 ---
+<main>
 <section class="flex flex-col w-full gap-16 m-auto py-4">
     {# Use the 'reverse' filter if you want the newest first #}
     {% for post in collections.schrijfsels | reverse %}
@@ -22,3 +24,4 @@ eleventyExcludeFromCollections: true
     </article>
     {% endfor %}
 </section>
+</main>

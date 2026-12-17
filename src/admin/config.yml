@@ -55,21 +55,28 @@ collections:
       - { label: "Tags", name: "tags", widget: "hidden", default: "interviews" }
   - label: "Toekomstig"
     label_singular: "aankomend event"
-    name: "events"
+    name: "toekomst"
     folder: "src/toekomstig"
     create: true
     editor:
       preview: false
     fields:
       - { label: "Title", name: "title", widget: "string" }
-      - { label: "Ondertitel (nodig?)", name: "description", widget: "string" }
+      - { label: "Ondertitel (nodig?)", name: "description", widget: "text" }
       - { label: "Locatie", name: "location", widget: "string" }
       - {
           label: "Geinterviewde auteur(s)",
           name: "interviewee",
           widget: "string",
         }
-      - { label: "Datum", name: "date", widget: "datetime" }
+      - {
+          label: "Datum",
+          name: "date",
+          widget: "datetime",
+          date_format: "YYYY-MM-DD",
+          time_format: false,
+        }
+      - { label: "Hyperlink", name: "link", widget: "string", required: false }
       - { label: "Body", name: "body", widget: "markdown" }
       - { label: "Tags", name: "tags", widget: "hidden", default: "toekomst" }
   - label: "Schrijfsels"
@@ -128,10 +135,10 @@ collections:
           - { label: Body, name: body, widget: hidden }
       - label: "Contact"
         name: "contact"
-        file: "src/contact.md"
+        file: "src/contact.html"
         fields:
           - { label: layout, name: layout, widget: hidden, default: "default" }
-          - { label: Body, name: body, widget: markdown }
+          - { label: Body, name: body, widget: text }
       - label: "Navigation"
         name: "items"
         file: "src/_data/navigation.yaml"

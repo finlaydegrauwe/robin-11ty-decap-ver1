@@ -20,6 +20,33 @@ h3 {
   @apply text-2xl font-bold mb-3;
 }
 
+.home-intro {
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.home-intro p {
+  margin-block: 1rem;
+}
+
+.interview-index {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: white;
+}
+
+.interview-index a[aria-current="location"] {
+  color: white;
+  background: black;
+}
+
+.interview-body {
+  text-align: justify;
+  text-justify: inter-word;
+  overflow-wrap: anywhere;
+}
+
 /* Syntax Highlighting*/
 
 body :not(pre) > code[class*="language-"],

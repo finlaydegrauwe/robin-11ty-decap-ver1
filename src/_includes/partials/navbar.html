@@ -1,7 +1,7 @@
-    <nav class="flex items-center justify-center lg:justify-between flex-wrap p-4 border-2 border-black" x-data="{ isOpen: false }" @keydown.escape="isOpen = false"  @click.away="isOpen = false">
+    <nav class="flex items-center justify-center lg:justify-between flex-wrap p-4 mb-8 border-2 border-black" x-data="{ isOpen: false }" @keydown.escape="isOpen = false"  @click.away="isOpen = false">
         <!--Logo etc-->
         <div class="flex items-center px-16">
-            <a href="/" class="text-indigo-500 font-bold text-lg">
+            <a href="/" class="text-black font-bold text-lg {% if page.url == '/' %}underline{% endif %}" {% if page.url == '/' %}aria-current="page"{% endif %}>
                 🏠</a>
         </div>
 
@@ -13,7 +13,8 @@
                 <ul class="lg:pt-0 list-reset lg:flex justify-end flex-1 items-center">
                     {% for item in navigation.items %}
                         <li class="nav__item mr-3 grow">
-                            <a @click="isOpen = false" class="text-ml inline-block text-gray-500 no-underline hover:text-indigo-500 py-2 px-4" href="{{ item.url }}">{{ item.text }}</a>
+                            {% set isCurrentPage = page.url == item.url or page.url == item.url + "/" %}
+                            <a @click="isOpen = false" class="text-ml inline-block text-black font-bold no-underline py-2 px-4 {% if isCurrentPage %}underline{% else %}hover:underline{% endif %}" href="{{ item.url }}" {% if isCurrentPage %}aria-current="page"{% endif %}>{{ item.text }}</a>
                         </li>
                     {% endfor %}
                 </ul>

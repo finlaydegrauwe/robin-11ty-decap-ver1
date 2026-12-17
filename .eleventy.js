@@ -27,6 +27,30 @@ module.exports = function (eleventyConfig) {
     );
   });
 
+  eleventyConfig.addFilter("upcomingEvents", (events = []) => {
+    const parseEventDate = (event) => {
+      const date = event.data.date;
+      const parsedDate =
+        date instanceof Date
+          ? DateTime.fromJSDate(date)
+          : DateTime.fromISO(String(date));
+
+      if (!parsedDate.isValid) {
+        throw new Error(`Invalid event date for "${event.data.title}"`);
+      }
+
+      return parsedDate;
+    };
+    const today = DateTime.now().startOf("day");
+
+    return events
+      .filter(
+        (event) =>
+          parseEventDate(event).startOf("day").toMillis() >= today.toMillis()
+      )
+      .sort((a, b) => parseEventDate(a).toMillis() - parseEventDate(b).toMillis());
+  });
+
    // Sort by data files `date` field
   eleventyConfig.addFilter("sortDataByDate", (obj) => {
     const sorted = {};

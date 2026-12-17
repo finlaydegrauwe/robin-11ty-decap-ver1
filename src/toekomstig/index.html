@@ -1,4 +1,31 @@
 ---
 layout: default
+title: Toekomstig
 ---
-Aankomende events:
+<main>
+    <p>Aankomende events:</p>
+    {% set upcomingEvents = collections.toekomst | upcomingEvents %}
+    <section class="flex flex-col gap-6 py-4">
+        {% for event in upcomingEvents %}
+            <article class="border-2 border-black p-4">
+                <h2 class="text-2xl font-bold mb-2">
+                    {% if event.data.link %}
+                        <a href="{{ event.data.link }}" class="underline">{{ event.data.title }}</a>
+                    {% else %}
+                        {{ event.data.title }}
+                    {% endif %}
+                </h2>
+                <p class="text-sm text-gray-700 mb-2">
+                    <time>{{ event.data.date | readableDate }}</time>
+                    {% if event.data.location %}<span> · {{ event.data.location }}</span>{% endif %}
+                </p>
+                {% if event.data.description %}
+                    <p class="mb-3">{{ event.data.description }}</p>
+                {% endif %}
+                {% if event.content %}
+                    <div>{{ event.content | safe }}</div>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </section>
+</main>

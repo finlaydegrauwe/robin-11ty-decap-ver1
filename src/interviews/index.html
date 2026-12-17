@@ -1,16 +1,30 @@
 ---
 layout: default
+title: Interviews
 ---
 
-<section class="flex flex-col w-full gap-16 m-auto py-4">
+<main>
     {% set postslist = collections.interviews %}
     {% from "partials/image_slider.html" import slider %}
 
+    <nav class="interview-index mb-8" aria-label="Interviewoverzicht">
+        <ul class="flex gap-2 overflow-x-auto py-2">
+            {% for post in postslist | reverse %}
+                <li class="shrink-0">
+                    <a href="#{{ post.data.title | slug }}" class="inline-block border-2 border-black px-3 py-2 text-sm font-bold text-black hover:bg-black hover:text-white">
+                        {{ post.data.title if post.data.title else "Untitled" }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </nav>
+
+<section class="flex flex-col w-full gap-8 m-auto py-4">
     {% for post in postslist | reverse %}
         {# We check if the loop index is even #}
         {% set isEven = loop.index % 2 == 0 %}
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center w-full border border-gray-300 p-5 {% if isEven %}bg-gray-20{% else %}bg-gray-100{% endif %}">
             
             {# Image Block #}
             <div class="w-full h-full object-cover rounded-sm {% if isEven %} lg:order-2 {% else %} lg:order-1 {% endif %}">
@@ -19,7 +33,7 @@ layout: default
 
             {# Text Block #}
             <article id="{{ post.data.title | slug }}" 
-                     class="flex flex-col {% if isEven %} lg:order-1 {% else %} lg:order-2 {% endif %}">
+                     class="scroll-mt-32 flex flex-col {% if isEven %} lg:order-1 {% else %} lg:order-2 {% endif %}">
                 
                 <h2 class="font-bold text-3xl text-gray-900 mb-2">
                     <a href="{{ post.url | url }}" class="hover:text-blue-600">
@@ -45,7 +59,7 @@ layout: default
                 {% endif %}
 
                 {% if post.content %}
-                    <div class="text-base text-gray-800">
+                    <div class="interview-body max-h-80 overflow-y-auto pr-3 text-base text-gray-800">
                         {{ post.content | safe }}
                     </div>
                 {% endif %}
@@ -53,3 +67,86 @@ layout: default
         </div>
     {% endfor %}
 </section>
+<script>
+(() => {
+    const nav = document.querySelector(".interview-index");
+    if (!nav) return;
+
+    const list = nav.querySelector("ul");
+    if (!list) return;
+
+    const links = Array.from(list.querySelectorAll('a[href^="#"]'));
+    const interviews = links
+        .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+        .filter(Boolean);
+    if (!interviews.length) return;
+
+    let updatePending = false;
+    let activeLink = null;
+
+    const updateEdgePadding = () => {
+        const firstLinkWidth = links[0].getBoundingClientRect().width;
+        const lastLinkWidth = links[links.length - 1].getBoundingClientRect().width;
+        list.style.paddingLeft = `${Math.max(0, (list.clientWidth - firstLinkWidth) / 2)}px`;
+        list.style.paddingRight = `${Math.max(0, (list.clientWidth - lastLinkWidth) / 2)}px`;
+    };
+
+    const centerLink = (link) => {
+        const listRect = list.getBoundingClientRect();
+        const linkRect = link.getBoundingClientRect();
+        const left =
+            list.scrollLeft +
+            linkRect.left -
+            listRect.left +
+            linkRect.width / 2 -
+            list.clientWidth / 2;
+
+        list.scrollTo({ left, behavior: "smooth" });
+    };
+
+    const updateCurrentInterview = () => {
+        const marker = window.innerHeight * 0.3;
+        let currentInterview = interviews[0];
+
+        for (const interview of interviews) {
+            if (interview.getBoundingClientRect().top > marker) break;
+            currentInterview = interview;
+        }
+
+        const nextActiveLink = links.find(
+            (link) => decodeURIComponent(link.hash.slice(1)) === currentInterview.id
+        );
+        if (!nextActiveLink || nextActiveLink === activeLink) return;
+
+        for (const link of links) {
+            if (link === nextActiveLink) {
+                link.setAttribute("aria-current", "location");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        }
+
+        activeLink = nextActiveLink;
+        centerLink(activeLink);
+    };
+
+    const scheduleUpdate = () => {
+        if (updatePending) return;
+        updatePending = true;
+        window.requestAnimationFrame(() => {
+            updateCurrentInterview();
+            updatePending = false;
+        });
+    };
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", () => {
+        updateEdgePadding();
+        if (activeLink) centerLink(activeLink);
+        scheduleUpdate();
+    });
+    updateEdgePadding();
+    updateCurrentInterview();
+})();
+</script>
+</main>

@@ -21,16 +21,46 @@ intro: >-
   Voorjaar 2027 komt mij debuutroman uit bij uitgeverij Borgerhoff en Lamberigts, onder de werktitel "Toewerken naar mijn overbodigheid". Het uit mijn bezorgdheid over artificiële intelligentie in de cultuursector.
 ---
 
-    <div class="grid grid-cols-[1fr_auto] h-full gap-8 mx-8 grow">
-        <div class="flex flex-col lg:flex-row gap-8">
-            <div class="h-full flex flex-col justify-start items-start gap-4">
-                {{ intro | markdownify | safe}}
-            </div>
-            <div class="h-full flex flex-col justify-start items-start gap-4">
-                <img src="/static/img/robin_profielfoto.jpg" alt="Robin Van der Plaetsen" class="w-full object-cover max-inline-sm">
-            </div>
+<main class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.5fr)_minmax(14rem,0.8fr)] gap-8 grow items-start">
+    <div class="min-w-0">
+        <div class="home-intro">
+            {{ intro | markdownify | safe }}
         </div>
-        <div class=" flex flex-col justify-end items-end lg:w-sm">
-            {% include "./_includes/partials/boekenstapel.html" %}
-        </div>
+
+        <section class="mt-8" aria-labelledby="events-title">
+            {% set upcomingEvents = collections.toekomst | upcomingEvents %}
+            {% if upcomingEvents.length %}
+            <h2 id="events-title" class="text-2xl font-bold mb-4">Toekomstig</h2>
+                <div class="flex flex-col gap-4">
+                    {% for event in upcomingEvents %}
+                        <article class="border-2 border-black p-4">
+                            <h3 class="text-xl font-bold mb-1">
+                                {% if event.data.link %}
+                                    <a href="{{ event.data.link }}" class="underline">{{ event.data.title }}</a>
+                                {% else %}
+                                    {{ event.data.title }}
+                                {% endif %}
+                            </h3>
+                            <p class="text-sm text-gray-700 mb-2">
+                                <time>{{ event.data.date | readableDate }}</time>
+                                {% if event.data.location %}<span> · {{ event.data.location }}</span>{% endif %}
+                            </p>
+                            {% if event.data.description %}
+                                <p>{{ event.data.description }}</p>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="min-w-0 max-h-[70vh]">
+        <img src="/static/img/robin_profielfoto.jpg" alt="Robin Van der Plaetsen" class="w-full max-h-[70vh] object-contain">
+    </div>
+
+    <aside class="flex flex-col justify-end items-end lg:w-full">
+        {% include "./_includes/partials/boekenstapel.html" %}
+    </aside>
+</main>
     </div>
